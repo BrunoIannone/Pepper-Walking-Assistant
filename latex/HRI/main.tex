@@ -1,0 +1,717 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{graphicx}   % Per le immagini
+\usepackage{subcaption} % Per gestire le immagini multiple
+\usepackage{listings}
+\usepackage{xcolor}  % for customizing colors
+\lstset{
+    language=Python,                     % Use Python syntax highlighting
+    basicstyle=\ttfamily\small,          % Set font size and type
+    keywordstyle=\color{blue},           % Color keywords blue
+    stringstyle=\color{red},             % Color strings red
+    commentstyle=\color{gray},           % Color comments gray
+    numbers=left,                        % Line numbers on the left
+    numberstyle=\tiny\color{gray},       % Line number styling
+    frame=single,                        % Draw a frame around the code
+    breaklines=true,                     % Allow line breaking
+    backgroundcolor=\color{lightgray!50} % Light gray background
+}
+
+\title{Pepper walking assistant}
+
+%% TODO add matricola
+\author{
+    Bruno Iannone\textsuperscript{*}(1883472) \and
+    Daniel Gigliotti\textsuperscript{*}(2014893) \and
+    Iacopo Modica\textsuperscript{*}(2023365)
+}
+\date{}
+
+\newcommand{\mycomment}[1]{}
+
+\begin{document}
+
+\maketitle
+
+\noindent\textsuperscript{*} Sapienza University of Rome
+
+All students have contributed equally to the project.
+
+\section{Introduction}
+
+\subsection{Context and motivation}
+
+\mycomment{
+What is the context of the project (e.g., robot in a restaurant, at school, etc.)
+
+Why should we produce such technology (benefits for the society, economy, ...)?
+}
+
+Service robots have become an increasingly common sight in public spaces, assisting individuals in navigating complex environments such as airports \cite{dublin_ai_robots}, restaurants \cite{Servi}, and hospitals \cite{hospital_c1}. These robots (fig. \ref{service_robots_composition}) are designed to enhance human interaction so that information and/or services are provided in a socially acceptable manner. 
+
+\medskip
+\noindent This is even more true when users have special needs, and the interaction should adapt case by case. This is the reason why we have brought our attention towards impaired people and studied how the robot should adapt to their specific requirements and ensure a proficient and respectful interaction.
+\medskip
+
+\begin{figure}[b]
+    \centering
+    \begin{subfigure}[b]{0.3\textwidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{img/c1.png}
+        \caption{C1 robot}
+    \end{subfigure}%
+    \hfill
+    \begin{subfigure}[b]{0.3\textwidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{img/dublin.png}
+        \caption{Dublin's airport robot}
+    \end{subfigure}%
+    \hfill
+    \begin{subfigure}[b]{0.3\textwidth}
+        \centering
+        \includegraphics[height=4cm, width=\linewidth, keepaspectratio]{img/servi.png}
+        \caption{Servi robot}
+    \end{subfigure}
+    \caption{Examples of service robots for hospitals (a), airports (b) and restaurants (c)}
+    \label{service_robots_composition}
+\end{figure}
+\newpage
+
+\noindent To approach this task, we choose to use the Pepper robot (fig. \ref{pepper_robot}): developed by Aldebaran Robotics \cite{pepper} (now SoftBank Robotics). It is capable of assisting users through speech, gestures and a touchscreen interface. We used all of them in such a way to  provide the smoothest possible user interaction.
+
+\begin{figure}
+    \centering
+    \includegraphics[width={0.4\textwidth}]{img/SoftBank_pepper.jpeg}
+    \caption{Pepper robot}
+    \label{pepper_robot}
+\end{figure}
+\medskip
+
+\mycomment{
+\noindent However, we did not want our robot to be just an information point for people unfamiliar with a certain location. We wanted it to ease user navigation to his/her destination, choosing the path that best adapts to the situation.
+This because architectural barriers are still prevalent in many buildings, creating significant accessibility challenges for individuals with mobility impairments: staircases without ramps, elevators and complex layouts often make it difficult for them to navigate independently. Lack of accessibility can prevent individuals from fully participating in academic and professional activities, namely:
+
+\begin{itemize}
+    \item in universities, students and visitors frequently move between lecture halls, offices, and administrative departments often scattered across the campus;
+    \item in workplaces, employees can face difficulties navigating large buildings;
+    \item in hospitals, patients and visitors may struggle to find their way through complex layouts, particularly with inadequate or unclear signage;
+    \item in transportation hubs like airports and train stations, travelers frequently experience confusion when locating terminals.
+\end{itemize} 
+
+\noindent Therefore, we imagined Pepper as a guide assistant for blind and deaf people as these scenarios highlight the need for improved navigation assistance and intelligent service robots may represent a viable answer to these challenges, showing how much society could benefit from large-scale adoption of these technologies.
+}
+
+\noindent However, we did not want our robot to be just an information point for people unfamiliar with a certain location. We wanted it to ease user navigation choosing the path that best adapts to specific needs.
+\medskip
+
+\noindent Architectural barriers remain prevalent in many buildings, creating significant accessibility challenges for individuals with mobility impairments. Staircases without ramps, inaccessible elevators, and complex layouts often prevent people with disabilities from navigating autonomously. This lack of accessibility can limit the full participation in academic, professional, and social activities.
+\medskip
+
+\noindent Our research focuses specifically on the development of Pepper as an assistive guide for people with visual and hearing impairments. These users face unique navigation challenges that require specialized support. For visually impaired individuals, the robot provides vocal assistance. Instead, for those with hearing impairments, Pepper utilizes its touchscreen and visual cues to communicate navigational information effectively. Next, it physically guide them through spaces. 
+\medskip
+
+\noindent Various environments implies navigational challenges:
+
+%% TODO add references
+\begin{itemize}
+    \item in educational settings, where students and visitors must navigate between lecture halls, offices, and administrative departments, often scattered across campus;
+    \item in workplace environments, where employees with disabilities might face difficulties in navigating large corporate buildings;
+    \item in healthcare facilities, where patients and visitors frequently struggle with complex layouts and inadequate signage;
+    \item in transportation hubs, such as airports and train stations, where clear directional assistance is essential.
+\end{itemize}
+\medskip
+
+\noindent Our approach demonstrates how intelligent service robots can provide tailored navigation assistance for people with disabilities. The implementation showcases both Pepper's capabilities and future potential of assistive robotics, suggesting that widespread adoption of such technologies could significantly improve accessibility and independence for individuals with disabilities across different spaces.
+\medskip
+
+\mycomment{
+Pepper might potentially be a good candidate for a service robot, and in this paper we explore just how well he might be suited to the task.
+}
+
+\subsection{Objectives}
+\label{sec:obj}
+
+\mycomment{
+Specific objective of the project:
+example, demonstrating this social ability of the robot when dealing with this HRI task
+}
+
+\noindent Human-human interaction when individuals with disabilities are involved requires careful consideration, as assumptions and biases can affect our communication approach. Directly asking users about their disability can be perceived as inappropriate or insensitive. To address this challenge, our implementation assumes that the Pepper robot operates in environments where users are registered clients or patients with established profiles and known language and input preferences. 
+\medskip
+
+\noindent When a user approaches Pepper, the robot tries to identify him and determine if the individual is already present in its database. For instance, facial recognition or document identity recognition are two possible identification methods. For registered users, the robot can retrieve related information (preferred language, communication method (verbal or visual), and any specific disability-related accommodations. This eliminates the potentially uncomfortable scenario where users must repeatedly disclose their specific needs at each session. In contrast, when Pepper encounters an unregistered visitor, it initiates an onboarding process to gather essential preferences without invasive questioning. A new record is created for the user, ensuring that subsequent interactions begin immediately with personalized service. 
+\medskip 
+
+\noindent This approach enables Pepper to offer appropriate navigation assistance. For example, if the user is blind and its destination is on the 3rd floor, it will suggest taking the closest elevator. Moreover, if the room is unreachable, the user is presented with the choice to initiate a call to the desired destination. 
+\medskip
+
+\noindent Another aspect thoroughly considered is the behaviour of the robot during motion. Having a robot that focuses only on moving to the destination as soon as it is selected would not be the ideal case -a human would not leave behind the guided person and go on alone. We solved this by simply ensuring that contact should be maintained at any time with the user so as to make sure that he is following along, sort of like the robot is walking hand in hand with him. The robot should stop immediately if contact is interrupted, ensuring that the user is still present and willing to continue. It should then wait for the user to re-establish contact before resuming navigation, preventing unintentional separation. Users have the option to resume guidance by re-engaging with the robot or dismiss.
+
+\subsection{Summary of the results}
+
+\mycomment{
+In the project, we have demonstrated/shown that  ....
+}
+
+\noindent
+Our implementation demonstrates  Pepper’s  potential ability to assist users in navigating an indoor environment using both verbal and touchscreen-based interactions, reducing disparities caused by architectural barriers.
+\medskip
+
+\noindent
+The robot can adapt to the user's preferred mode of communication, and computes the safest path to their requested destination. It was also able to assist users who struggled to keep pace by pausing the procedure and resuming it as soon as they were ready again. However, if not from a theoretical point of view, we did not test any true navigation as this part is not in scope of this project.
+\medskip
+
+\noindent
+While the system proved functional, challenges such as speech recognition limitations and hardware constraints were present (e.g. the lack of sensors in the arm and the automatic balancing system, forced us to use the head as the "touch medium"). In the chance to remove direct touch at all (unless required) we see the possibility of future improvements. 
+\medskip
+
+\noindent
+Overall, the results indicate that service robots can enhance accessibility and navigation in accessibility-challenging spaces and prove Pepper's predisposition for such tasks. Further development on the navigation system taking in account human-awareness and proxemics would give us new insight on the feasibility of this project in a real world scenario.
+\medskip
+
+\section{Related Work}
+With an emphasis on social robotics, multimodal interaction, accessible navigation, physical guidance, and interaction management techniques, this section examines the relevant research that serves as the basis for our assisted navigation system employing Pepper robot.
+\subsection{Social Robots in Assistive Environments}
+With uses ranging from shopping centers to medical institutions, the use of social robots in public areas has grown dramatically in recent years. Social robots, according to Fong et al. \cite{FONG2003143}, are ones that behave in human-like settings by adhering to social conventions. 
+
+\noindent
+Because of its multimodal interaction capabilities and humanoid design, the Pepper platform from SoftBank Robotics has gained widespread use and is especially well-suited for jobs involving direction and information giving \cite{pandey2018}.
+Humanoid robots as helpers in public areas have been the subject of several research. 
+
+\noindent
+As example the customized short-term multi-modal interaction system for social robots helping customers in malls was introduced by Iocchi et al. \cite{IocchiLJM15}. Their COACHES system showed how contextual awareness and customization could enable robots to offer useful guidance. Also, following the example from Lee et al. \cite{10.1145/2157689.2157804}, we deepen the user experience with personalized interactions that as demonstrated allows to maintain the interest of the users over time. In a comparable way, the TERESA project \cite{prosperi2022} demonstrated how social robots might improve human-human relations in some situations by using them as mediators between specialists and patients.
+\subsection{Multimodal Interaction in Human-Robot Communication}
+By offering redundancy in communication channels and improving usability across a range of user groups, multimodal interaction dramatically improves the user experience. Vinciarelli et al. \cite{VINCIARELLI20091743} state that integrating many communication modalities, such as touch, visual, and auditory channels, is necessary for efficient social signal processing. By providing an abstraction from the low-level details of implementation, the MODIM framework \cite{IocchiLJM15} offered a high-level formalism for expressing multimodal interactions using templates and interaction functions.
+As result of an extensive investigation comparing virtual agents, telepresent robots, and physically present robots, Li \cite{LI201523} discovered that user reactions were greatly impacted by physical embodiment. This backs up our strategy of using Pepper's actual presence as a crucial part of the guidance system.
+\subsection{Accessible Navigation and Path Planning for Users with Impairments}
+Research on navigation systems that account for accessibility limitations for people with various impairments continues to evolve \cite{10.1145/3404983.3410000}.
+While ignoring impediments or environmental elements that could have a substantial influence on users with impairments, conventional path planning algorithms often prioritize time or distance optimization \cite{Cardoso2020AnIN} \cite{10.1007/s42452-023-05349-0}. For example, people with limited mobility may encounter difficulties with ramps, door widths, surface kinds, or other minor impediments and just avoiding stairs is frequently insufficient \cite{Cardoso2020AnIN},  similar to how people with vision impairments need different information about obstacles and navigational cues  \cite{10.5555/1597321.1597337}. 
+\medskip
+
+\noindent
+In order to meet all these objectives, customized and context-aware systems must replace generic pathfinding.  Numerous studies concentrate on creating systems that are suited to particular user groups or using a "design-for-all" strategy.  Cardoso et al., for instance, specifically addressed users with limited mobility, stressing the need for an extensive requirement analysis to find and depict pertinent environmental impediments that go beyond stairs \cite{Cardoso2020AnIN}.
+\medskip
+
+\noindent
+Numerous path planning techniques have been modified or created in order to calculate appropriate paths.  According to Silva et al., multi-objective optimization algorithms give users a range of Pareto-optimal route options by balancing competing criteria such path length, trip time, slope, and accessibility level \cite{10.1007/s42452-023-05349-0}.  In the context of accessible navigation, several algorithms, such as A*, Dijkstra and D* Lite, have been evaluated. These algorithms are frequently used in graph-based representations of the environment, where accessibility costs or constraints are encoded by edges or nodes that are derived from user profiles and environmental data \cite{Cardoso2020AnIN} \cite{10.1007/s42452-023-05349-0} \cite{8490605}.  The main objective is to create routes that are safe, comfortable and reachable based on the unique requirements and preferences of each user \cite{Cardoso2020AnIN} \cite{10.1007/s42452-023-05349-0} \cite{10.1145/3404983.3410000}.
+\medskip
+
+\noindent
+Building upon these foundations, our graph-based navigation system method could enable Pepper to dynamically produce the best routes according to the user's unique mobility restrictions. In contrast to these earlier systems, our version uses direct physical guidance (the user holding Pepper's head) along with ongoing monitoring to identify any loss of touch during navigation. This feature improves user confidence and safety, offering an assistant that takes care of the user needs and impairments.
+\medskip
+
+\noindent
+Our approach differs from other recent deployments, including the C1 robot that was just unveiled at Cardarelli Hospital in Naples \cite{hospital_c1}. C1 is an innovative step in hospital navigation assistance, and it does help patients reach their destination but it lacks real-time feedback mechanisms to verify whether users are actually following along during guidance.
+Our system, on the other hand, uses its head sensors to continuously monitor physical contact. If contact is lost while navigating, it will instantly halt and ask for feedback. This function guarantees that users are not lost or unattended while being guided, which is a crucial factor for people with mobility impairments navigating challenging environments.
+\medskip
+
+\noindent
+In addition to identifying accessible paths, successful robotic guiding needs to be socially acceptable. Conventional navigation frequently views people as nothing more than moving obstacles, which can result in awkward or ineffective relationships. As a result, human-aware navigation principles are essential, taking into account social norms such as proxemics (the control of personal space), to guarantee that the robot moves reliably and comfortably beside the user. This involves finding a balance between path efficiency and social acceptance, as Iocchi emphasizes \cite{HRIslidesMotion}.
+
+\subsection{Physical Human-Robot Interaction for Guidance}
+Human-robot physical interaction is a specific type of HRI that requires an extensive evaluation of comfort, safety, and social acceptability. By asking users to hold Pepper's head for assistance, our technology expands on previous studies in this area.
+De Luca et al. \cite{deluca2008} emphasized that safety must be the top priority in both mechanical design and control tactics when it comes to physical human-robot interaction. 
+
+\noindent
+According to Helbing and Molnar's \cite{PhysRevE.51.4282} social force models, which state that maintaining appropriate spatial relationships is essential for human comfort during mobility, we added a constraint to the pepper guidance that enables the robot to stop when contact is lost.
+
+\subsection{State Machine Approaches for Interaction Management}
+Strong control systems are commonly required to manage complex interaction sequences in HRI. State machines provide a formalism that can easily handle unexpected events and transitions and efficiently handle the various stages of human-robot interaction. 
+
+\noindent
+Beer et al. \cite{10.5898/JHRI.3.2.Beer} described the levels of autonomy of the robot in HRI and stressed the importance of shared control, where the human and the robot can both influence the flow of the interaction. Our system's ability to accommodate user preferences and manage disruptions while offering guidance is an example of this technique.
+
+\noindent
+Knowledge-based planning techniques have also been introduced by Petrick and Bacchus \cite{10.5555/3036884.3036913} for managing sensing and partial information. 
+
+\noindent
+Furthermore, Iocchi et al. \cite{icaps16-140} provided a helpful basis for reliable decision planning and execution for service robots by introducing execution rules that allow recovery from unexpected events, a notion we incorporate into our state machine.
+
+\subsection{Research Gap and Contribution}
+Even though multimodal interaction, accessible path planning, and assistive robot navigation have all been covered in some detail in earlier research, there is still a lack of integration between these elements to create a coherent system that can adjust to the preferences and skills of distinct users.  \medskip
+
+\noindent
+The majority of current solutions either address accessibility without integrating physical guidance or concentrate on navigation without taking accessibility limitations into account. Personalized user recognition and preference storage, multimodal interaction that can be adjusted to the user's skills, accessibility-aware path planning with dual-weighted edges, and physical guidance via touch-based following are all components of our method. 
+
+ \noindent
+Compared to earlier methods, this integration produces a system that not only prepares accessible routes but also sustains ongoing physical contact with users, offering a more dependable and encouraging guided experience.
+
+\mycomment{
+Which papers \cite{HRIpaper}, seminars \cite{HRIseminar}, lecture slides \cite{HRIslides}  inspired this project?
+
+What do you want to show/test with respect to what you have learned reading papers/listening to lectures and seminars?
+
+Is your work original with respect to the state of the art, or do you want to confirm some existing result in a different case?
+}
+
+\section{Solution}
+
+Our proposed solution is a human-robot interaction system designed to assist users, particularly individuals with mobility or sensor impairments, in navigating indoor environments.
+The system leverages the Pepper robot by Softbank Robotics to provide personalized assistance based on user preferences and needs. It integrates advanced features like facial recognition for user identification, voice and tablet-based interaction methods, route planning tailored to accessibility needs, and a state machine to manage user requests and robot behaviour.
+
+\subsection{System Architecture Overview}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{img/architecture.png}
+    \caption{Architecture overview}
+    \label{fig:architecture}
+\end{figure}
+This section details the system architecture designed for our Pepper robot-based navigation assistant. The architecture facilitates personalized interaction and accessible navigation by integrating modules for user management, interaction handling adapted to user needs, accessibility-aware path planning, state control, and motion execution. 
+
+\subsubsection{High-Level Architecture}
+The system is composed of five main modules:
+
+\begin{itemize}
+  
+  \item \textbf{User Manager Module:} Responsible for handling user-specific information. Each user profile is stored in a permanent store and includes a unique identity, a name for personalization, an identifier related to the user's interaction needs (like \textit{"blind"} or \textit{"deaf"}), and a preferred language (e.g., \textit{"en"} or \textit{"it"}). By entering their identity at startup, users are chosen in the present system. A registration sub-flow is started to establish a new profile if an identifier cannot be located in the store (Image \ref{fig:register_paper}).
+
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.8\linewidth]{img/register_paper.png}
+        \caption{Registration process}
+        \label{fig:register_paper}
+    \end{figure}
+  
+  \item \textbf{Interaction Module:} Coordinates the user's and Pepper's communication.  In order to execute scheduled interaction sequences it makes use of an interaction management framework.  Through a web-based interface, this module communicates with the robot's core services to control gesture playback, speech synthesis (TTS), voice recognition (ASR), and the presentation of content (buttons, text, and images) on the robot's tablet.  The interaction modality is tailored to the user's profile, mostly depending on the tablet's visual/touch channels for  \textit{"deaf"} users and auditory channels for \textit{"blind"} users (Image \ref{fig:vocal_paper}).
+
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.45\linewidth]{img/vocal_paper.png}
+        \caption{Pepper greeting the user}
+        \label{fig:vocal_paper}
+    \end{figure}
+  
+  \item \textbf{Motion Manager Module:} Computes routes and maintains spatial data. It uses a configuration file to load a graph-based representation of the building plan. In this network, nodes stand for important places or spaces, and edges show accessible routes between them. Every edge is given a weight based on its actual distance as well as a specific accessibility rating (such as 0 or 1) that indicates how suitable it is for persons with particular disabilities. When a destination request is received, this module determines the best route by applying an A* search algorithm that has been adjusted to take into account the accessibility constraint based on the user's profile, removing inappropriate path segments. Moreover, it carries out the robot's physical actions as directed by the State Control Module. This involves employing the robot's motion capabilities to stop movement when necessary and navigate along the intended path's waypoints. It is also in charge of modifying the robot's posture, such as going back to its initial position after finishing a task. The user must keep in constant contact with a specific tactile sensor on the robot's head in order for the physical guidance component to function (Image \ref{fig:walking_paper}).
+
+  \begin{figure}
+        \centering
+        \includegraphics[width=0.45\linewidth]{img/walking_paper.png}
+        \caption{Pepper walking the user}
+        \label{fig:walking_paper}
+    \end{figure}
+  
+  \item \textbf{State Control Module:} Employ a Finite State Automaton (FSA) to control the guidance task's progression and the robot's general behavior. Waiting for guidance initiation (SteadyState), actively guiding the user (MovingState), handling pauses and confirmation prompts when contact is lost (AskState), asking the user to re-establish contact (HoldHandState), signaling arrival (GoalState), and managing task termination (QuitState) are among the different operational states defined by this module. System events, such as input from the head's tactile sensor (head\_touched, head\_released), results from the Interaction Module, and internal timers to deal with a lack of user response, cause transitions between these states. The Motion Control and Interaction modules are coordinated and activated by this automata.
+
+\end{itemize}
+
+\subsection{Data Flow}
+To guarantee a consistent user experience, the sequence of interactions and data flow between modules are managed as follow:
+\begin{enumerate}
+    \item \textbf{Initiation:} When in 'Idle' mode, Pepper utilizes its cameras to identify when someone enters its interaction zone.
+    \item \textbf{Recognition/Registration:} The User Recognition Module processes sensor data and If the user is known, their preferences are restored. The Interaction Module walks the user through a registration procedure to collect choices, create a new profile, and store it if there isn't one already.
+    \item \textbf{Setup \& Greeting:} The Interaction Module sends a customized welcoming message and sets up the interaction parameters (such language) according to the user profile.
+    \item \textbf{Task Definition:} The Interaction Module confirms the need for assistance and triggers the desired destination room by starting an adaptive dialogue based on the user's profile category (either "blind" or "deaf"). The selected destination is recorded.
+    \item \textbf{Route Calculation:} Using the accessibility filter linked to the user's profile during the A* search, the Navigation \& Path Planning module determines the path from the robot's current location to the destination.
+    \item \textbf{Guidance Initiation \& Execution:} The State Control Module is enabled and begins in an initial waiting state (SteadyState) if a valid path is calculated. To start guiding, the Interaction Module asks the user to touch the robot's head sensor using the relevant modality (speech or tablet).
+    \item \textbf{State Transitions (Automaton):} If the head sensor detects loss of contact, the State Machine transitions to a 'Paused/Checking Continue' state. Motion stops, and the User Interface Module asks the user if they wish to continue. Based on the response (or renewed head contact), the State Machine either resumes guidance from the current position or transitions to a 'Cancelled' state.
+    \item \textbf{Completion:} When Pepper reaches the target waypoint, the User Interface Module displays a final message, the State Machine changes to 'Completed', and Pepper stops. 'Idle' or 'Awaiting User' states are then restored in the system.
+\end{enumerate}
+
+\subsection{Hardware Components}
+The proposed system relies on several key hardware components integrated into the Pepper robot:
+\begin{itemize}
+    \item \textbf{Cameras:} Used for facial recognition and visual verification of a user's presence or behavior, this device is located in the head.
+    \item \textbf{Microphones:} Pepper has four far-field microphones built into its head. This enables the robot to record voices and background noise from all directions.
+    \item \textbf{Tablet:} Chest-mounted touchscreen tablet providing a graphical user interface (GUI) for visual feedback, information display, and touch-based input (e.g., selecting destination, confirming choices).
+    \item \textbf{Speakers:} Used for synthesized speech output, providing instructions, feedback, and conversational prompts.
+    \item \textbf{Tactile Sensors:} During the guidance phase, sensors on the head are essential for identifying the user's physical contact. Pepper has also additional touch sensors, such as those found in the hands.
+    \item \textbf{Mobile Base:} Includes wheels and motors enabling Pepper to navigate the environment.
+    \item \textbf{Navigation Sensors:} Pepper is equipped with sonar, laser rangefinders, and infrared sensors, primarily used by the underlying navigation system.
+\end{itemize}
+
+\subsection{Software Components}
+The architecture integrates several software layers and purpose-built components:
+\begin{itemize}
+    \item \textbf{Robot Operating System (NAOqi):} Provides the fundamental middleware and APIs for accessing hardware, sensors, actuators, and core robot functionalities like motion control and speech processing.
+    \item \textbf{Interaction Management Framework:} An external system that controls the flow of conversations, performs multi-modal interaction actions specified in configuration files, processes speech recognition inputs, and uses WebSockets to connect to the tablet's web display.
+    \item \textbf{Custom Application Logic (Python):} Includes the main execution script and distinct software modules responsible for:
+        \begin{itemize}
+            \item Interacting with the interaction framework and the robot OS to send commands and get outcomes.
+            \item Managing user profile data (loading, saving, querying).
+            \item Representing the environment map as a graph and implementing the accessibility-aware A* pathfinding algorithm.
+            \item Implementing the Finite State Automaton logic defining the robot's behavior across different phases of the interaction.
+            \item Helper utilities for configuration management and defining robot postures.
+        \end{itemize}
+    \item \textbf{Tablet User Interface:} The robot's tablet displays a web-based interface (HTML, CSS, JavaScript) that uses the interaction framework to communicate with the backend while displaying visual information and accepting touch input (Image \ref{fig:tablet_paper}). 
+    \item \textbf{Configuration Data:} Plain text files store the building layout graph with accessibility information and the database of user profiles.
+
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.8\linewidth]{img/tablet_paper.png}
+        \caption{Tablet view during destination selection}
+        \label{fig:tablet_paper}
+    \end{figure}
+    
+\end{itemize}
+
+\subsection{Integration and Adaptation}
+The State Machine's coordination of these modules' smooth integration is the architecture's strongest point. This enables the system to dynamically adjust to the requirements of users and the surrounding environment:
+\begin{itemize}
+    \item \textbf{Modality Adaptation:} The system utilizes the user's preferred interaction modality (voice or tablet), as stored in the database or selected during registration, ensuring a comfortable user experience.
+    \item \textbf{Robust Interruption Handling:} The integration of the head tactile sensor with the State Machine allows for graceful handling of interruptions during guidance. The robot pauses safely and clarifies user intent, rather than abruptly stopping or continuing without the user.
+    \item \textbf{Modular Design:} The separation into distinct modules (Recognition, UI, Planning, State Machine) facilitates development, testing, and potential future upgrades or modifications to specific functionalities without changing the entire system.
+\end{itemize}
+
+The developed adaptive architecture ensures that Pepper operates not just as a pre-programmed machine, but as a responsive and personalized assistant, capable of handling the complexities of real-world HRI scenarios, particularly focused in the context of accessibility support.
+
+\section{Implementation and results}
+
+\mycomment{
+Briefly describe the implementation of each module of the functional architecture.
+
+Which data structures have you used for representing the most important information (e.g., memory, knowledge, mental models).
+
+Which tools/libraries have you used to implement each module. 
+Which parts have been fully developed within the project vs. parts taken from existing libraries. 
+Include (if relevant) small snippets of code to show important steps of the processing.
+}
+
+\noindent This section details the implementation of the system. It was developed using Python 2.7 and the NAOqi SDK 2.5.7, which provides the software layer to interface with the robot. Our implementation consists of several modules, each responsible for specific aspects of its functionality.
+\medskip
+
+\subsection{User Manager Module}
+
+\noindent The User Manager Module handles user identification and maintains a database of user information. Two aspects are worth considering:
+
+\begin{itemize}
+    \item While Pepper provides APIs for facial recognition, we simulated this functionality to focus on our core research goals. The system includes design hooks where actual facial recognition could be integrated in future development.
+    \item Rather than implementing a complex database system, we deliberately chose a lightweight approach using simple text files to store user information. 
+\end{itemize}
+\medskip
+
+\noindent No additional libraries were used to develop this module. We carried out the implementation by reading and writing a line for each user into the text file containing the id of the user, its name, language and interaction modality. We propose two operating modes, designed to accommodate different user needs, particularly in cases of disabilities. These modes define how the robot interacts with users:
+\begin{itemize}
+    \item \textbf{Blind Mode}: The robot relies on vocal cues.
+    \item \textbf{Deaf Mode}: The robot communicates via tablet and via visual cues.
+\end{itemize}
+
+\noindent By default, when a new user registers, the robot asks him to choose their preferred interaction method —vocal or visual. This preference allows the system to infer the most suitable mode without directly inquiring about possible disabilities:
+\begin{itemize}
+    \item If the user prefers vocal interaction, they may be blind, so the system prioritizes auditory guidance. In this case, for example, the robot should avoid zones with difficult navigation when guiding the user.
+    \item If the user prefers visual interaction, they may be deaf, meaning that they can navigate based on visual information. In this case, the robot can access more places and optimize navigation.
+\end{itemize}
+
+\subsection{Motion Manager Module}
+
+\noindent
+This module contains the data structures and algorithms needed to store a representation of the environment, produce a navigation strategy (path planning) to move from the current location to the destination, and implement the motion once it has been planned.
+\medskip
+
+\noindent
+Once again, in the name of simplicity, we used a simple text file to encode the environment. The map is processed as a graph, where each node is a room or location of interest, and each edge represents how to traverse them and has associated information about the cost (time required) and accessibility level. The accessibility level classifies edges based on their suitability for users with mobility or visual impairments. Specifically:
+
+\begin{itemize}
+  \item Level 0 denotes that the edge is free of architectural barriers and can be traversed by all users.
+  \item Level 1 indicates that the edge presents obstacles that hinder navigation for individuals with mobility or vision impairments. Such edges should be excluded from the motion planning process when guiding users who require accessible paths.
+\end{itemize}
+
+\noindent During the path planning stage, once the user is identified and their preferred interaction modality is determined, the system infers the appropriate accessibility level for route computation:
+\begin{itemize}
+    \item for visually impaired users, the system prioritizes auditory guidance and ensures that navigation paths exclude edges classified as Level 0, selecting only those at Level 1 to guarantee ease of traversal;
+    \item for auditory impaired users, the system includes both Level 0 and Level 1 edges in the path computation, as architectural barriers do not pose a significant challenge.
+\end{itemize}
+
+\noindent An example of graph is illustrated in figure \ref{fig:map_example} and its derived by figure \ref{fig:building_example}. Suppose the starting point is the Lobby, and the destination is the Office. If no mobility limitations are present, the shortest path allows direct traversal of the corresponding edge, leading straight to the destination. However, for users with mobility impairments, the algorithm instead directs them through the Cafe before reaching the Office (Image \ref{fig:map_example_traversal}). This scenario directly reflects the physical constraints that informed the graph structure. For instance, if the Office is located on the second floor and connected to the Lobby by a staircase, users with mobility impairments cannot traverse it. As a result, the algorithm guides them through the Cafe, where an elevator may be available to facilitate access to the upper level.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{img/map.jpg}
+    \caption{Complete map graph}
+    \label{fig:map_example}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{img/map_example_traversal.jpg}
+    \caption{Example on how the algorithm produces paths taking into account accessibility levels}
+    \label{fig:map_example_traversal}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{img/piantina.jpg}
+    \caption{Representation of the building}
+    \label{fig:building_example}
+\end{figure}
+\medskip
+
+\noindent This approach can be easily extended with support for multiple accessibility levels, each granting access to a subset of edges for tailored assistance. Once the suitable edge group is identified, we use the A* algorithm to find the best path that will lead to the destination starting from the room the robot is in.
+
+\subsection{Interaction Manager Module}
+
+The Interaction Manager module serves as an abstraction layer over the NAOqi SDK, simplifying the execution of actions and robot movements. Rather than implementing complex algorithms or data structures, we relied on the built-in capabilities provided by the framework. To define actions, we used Modim \cite{HRIslidesModim} files. They consist of sections specifying different types of outputs and behaviors. Each section contains key-value pairs where the key represents conditions and the value specifies the corresponding action. Examples sections are:
+
+\begin{itemize}
+    \item \textbf{IMAGE}: Defines an image to be displayed on the tablet.  
+    \begin{verbatim}
+IMAGE
+<*, *, *, *>: img/question_mark.png
+    \end{verbatim}
+
+    \item \textbf{TTS (Text-to-Speech)}: Defines what the robot should say. It can support multiple languages.  
+    \begin{verbatim}
+TTS
+<*, *, it, *>: Tienimi la testa per continuare
+<*, *, *, *>: Hold my head to continue
+    \end{verbatim}
+
+    \item \textbf{TEXT}: Defines a text to be displayed on the tablet.  
+    \begin{verbatim}
+TEXT
+<*,*,it,*>: Chiamando...
+<*,*,*,*>:  Calling...
+    \end{verbatim}
+
+    \item \textbf{ASR (Automatic Speech Recognition)}: Specifies the expected user responses that the robot should recognize.
+    \begin{verbatim}
+ASR
+<*,*,it,*>:  {'yes': ['si', 'certo'], 'no': ['no'], 'failure':['cancella','esci']}
+<*,*,*,*>:  {'yes': ['yes', 'certainly'], 'no': ['no'], 'failure': ['cancel', 'exit']}
+    \end{verbatim}
+
+\end{itemize}
+
+\noindent Each section follows a structured format where the \texttt{<*, *, *, *>} notation represents optional conditions such as language, user profile, or interaction state. If no specific condition is required, wildcards (\texttt{*}) allow for default behavior.
+
+\noindent These files provided a convenient way to define interactions in our system, integrating speech, robot gestures and visual feedbacks.
+
+\medskip
+\noindent One noteworthy constraint we encountered was the need use a file-based message passing. This was necessary to read user answers while interacting with the robot.
+
+\subsection{State Control Module}
+
+To structure the complex behavior of the robot in a modular manner, we implemented a \textit{Finite State Automaton} (FSA). The steps involved in the user guidance process are numerous and highly interconnected; without a structured approach this wouldn't be possible. A representation of the steps the Automaton consists of is show in Figure~\ref{fig:automata}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\linewidth]{img/automata.jpg}
+    \caption{Finite State Automaton governing the user guidance process.}
+    \label{fig:automata}
+\end{figure}
+
+\begin{itemize}
+
+    \item \textbf{Idle}: The robot instructs the user to hold its head. It then waits for user interaction. If the maximum wait time elapses without interaction, the automaton goes into the \textbf{Quit} state and the procedure is aborted.
+    
+    \item \textbf{Moving}: Once the user holds the robot's head, it starts moving towards the destination. If the user releases the head, the system transitions to the \textbf{Ask} state. If the destination is reached, the system transitions to the \textbf{Quit} state. When moving, the automaton uses the Motion Manager Module to get the current target (next node to be reached) and the Action Manager Module to actually implement the motion. Once it reaches a node, if it is not the last of the path, it transitions again into the \textbf{Moving} state with a different target. In order to account for the fact that the user may momentarily interrupt the contact, once we enter this state we start a timer with the time the robot should take to perform the movement based on the desired velocity. The timer can be halted before exiting the state, preserving the remaining duration of the movement for when we re-enter it. 
+    
+    \item \textbf{Ask}: This state is triggered if the user releases the robot’s head during movement. Once in this state, the robot asks the user whether they intend to cancel the navigation process. The user may respond \textit{"No"} or re-establish contact to resume, or respond \textit{"Yes"} to confirm cancellation. If the maximum wait time elapses without a response, the system transitions to the \textbf{Quit} state. For users with hearing impairments, instructions are also provided through the tablet.
+    
+    \item \textbf{Say Hold Head}: If, in the \textbf{Ask} state, the user responds \textit{"No"} but does not re-establish contact, the robot reminds them to hold its head via a visual message (on the tablet) or a verbal prompt. The system then transitions back to the \textbf{Moving} state, resuming motion. If no response is given after the robot repeats the instructions, we transition to the \textbf{Quit} state.
+    
+    \item \textbf{Quit}: The system releases all allocated resources and terminates the guiding process.
+
+\end{itemize}
+
+\noindent This finite state automaton ensures that the navigation process is robust, modular, and adaptable to different user needs while maintaining clarity in execution flow. Having this architecture, we can change the behavior of the robot with low effort and introduce new actions in no time.
+
+\section{Results}
+
+\mycomment{
+Brief description of the results, showing  a few situations and the corresponding behavior of the robot. Refer to the objectives in Section \ref{sec:obj} to show how they have been achieved.
+}
+
+%% 0% AI used in this
+The following scenarios highlight some situations that have been tested, detailing how the robot behaved. The results demonstrate that Pepper can effectively guide users through complex environments while maintaining a human-like approach to interaction, achieving the objectives discussed in Section \ref{sec:obj}.
+
+\subsection{Personalized assistance without invasive questioning}
+
+\noindent
+The implemented system successfully enables Pepper to provide personalized assistance while maintaining natural and respectful interactions with users. By leveraging user profiles, the robot adapts its communication and navigation strategies to accommodate individual needs without requiring explicit disclosure of disabilities. 
+\medskip
+
+\noindent We considered and tested a scenario where a user, Daniel, an English-speaking student in Erasmus who is also blind, needs to visit the Office (refer to fig. \ref{fig:building_example}), on the second floor. As he approaches Pepper, the robot recognizes him because he is a registered student and knows from the database that he has visual impairments and needs to be assisted vocally. During assistance, the robot prioritizes auditory guidance and switches to using english. The path planning algorithm selects a route that avoids the stairs and it conduces the user to the nearest elevator. Alternatively, if Daniel would have been deaf, the entire interaction would have been through the tablet. 
+
+\subsection{User feedback during navigation}
+
+\noindent
+One of our core objectives was ensuring that the robot walks side by side with the human. This approach makes the guidance process feel more natural.
+\medskip
+
+\noindent To validate this principle, we tested a scenario with Bruno. While Pepper is guiding him through the building, Bruno unexpectedly let go the robot’s head. The robot immediately stops and asks whether he wishes to continue. After a brief moment, Bruno reassures the robot by touching its head again, prompting it to resume navigation. Had Bruno not responded, the robot would have inferred that guidance was no longer needed and would have terminated the procedure.  
+
+This behavior ensures that users remain in control of the process at every time, reinforcing the safety and reliability of the system.
+
+\subsection{Unreachable destination}
+
+\noindent
+Another tested scenario involved Iacopo, a user with mobility impairments who needs to reach the Secretariat, located in a separate building across a courtyard. However, the courtyard was only accessible via stairs, making it impossible for Iacopo. Upon identifying this limitation, Pepper informes Iacopo that direct guidance was not possible due to architectural barriers and proposed to initiate a direct call to the Secretariat office.  
+\medskip
+
+\noindent This scenario demonstrates how the system accounts for real-world constraints and offers solutions to maintain accessibility even when physical guidance is not an option.
+
+\subsection{New user onboarding}
+
+\noindent
+To ensure a smooth onboarding process for first-time users, the system avoids invasive questioning while still gathering necessary information. This was validated in a test scenario with Lia, a new visitor entering the building for the first time.  
+\medskip
+
+\noindent Since she was not yet registered, Pepper initiated a brief on boarding dialogue, asking for her preferred language and interaction method. Lia selected visual interaction, indicating that she could follow on-screen guidance. Without explicitly asking about disabilities, the system assumes that auditory guidance would be ineffective and adapted accordingly. Her preferences are stored, ensuring that future interactions would automatically begin with personalized assistance.  
+\medskip
+
+\noindent This example highlights how the system maintains an inclusive approach while respecting user privacy, ensuring a seamless experience even for new visitors.
+
+\section{Experimental evaluation}
+\mycomment{Provide the design of an experimental evaluation for the work developed in the project.
+
+Propose one or more research questions or hypotheses. 
+
+Determine dependent and independent variables that should be used to validate such hypotheses.
+
+Describe the null hypotheses based on such variables.
+
+Describe a possible experimental protocol that you would use to evaluate your HRI project.
+}
+
+In the following section, we will describe the design of the experimental evaluation for our project.\footnote{This section is largely based on lecture slides \cite{HRIslidesEvaluation}}.
+
+\subsection{Research Questions and Hypotheses}
+
+Throughout this section, we will cover several key research questions and relative hypothesis.
+\subsubsection{Research questions}
+In the following, we list our research questions:
+\begin{enumerate}
+    \item How can users with different levels of impairment effectively interact with our application to ensure an accessible and user-friendly experience?
+    \item How can the robot provide comfortable and safe assistance to individuals with different levels of impairment along a path?
+    \item How the robot navigation system should be developed to dynamically respond to environmental obstacles, other people or different levels of impairment during navigation?
+\end{enumerate}
+
+\subsubsection{Hypothesis}
+In the following, we list our hypothesis:
+
+\begin{enumerate}
+
+\item We primarily focused on users with visual or auditory impairments\footnote{There are some uncited conditions like mutism that are also compatible with our assumptions. In general, it is needed to be able to use either the voice or the tablet.}. We assumed that either voice or tablet-based interactions will sufficiently meet the needs of these individuals.
+However, we acknowledge the limitations faced by users with simultaneous visual and auditory impairments. While our current system does not support such situations, we hypothesize that incorporating a real-time text-to-braille device \cite{humanware} would mitigate this challenge and improve accessibility. 
+
+\medskip
+
+\item We hypothesize that monitoring user status while walking is relevant to assist individuals along a path so to safely guide them to the goal. This approach helps prevent users from feeling lost, frustrated, or left behind. Moreover, the robot will communicate in the appropriate way with the user to recover after a stop.
+\medskip
+
+\item We hypothesize that implementing a navigation system that dynamically adjusts the path based on obstacle detection and human-aware navigation will improve safety for all users. Furthermore, the path should be adapted to accommodate users' specific levels of impairment, enhancing overall accessibility. For instance, for blind people, paths that comprehend elevators should be preferred over those that include stairs.
+    
+\end{enumerate}
+\subsection{Variables}
+Let us now discuss the dependent and independent variables related to this task.
+\subsubsection{Independent variables}
+In the following, we list our independent variables:
+
+\begin{enumerate}
+    \item \textbf{User's impairment} $\in$ \{blind, deaf, unknown\}
+    \item \textbf{Interaction mode} $\in$ \{vocal commands, tablet\}
+    \item \textbf{Environmental complexity} $\in$ \{no obstacle, obstacles, humans,
+    obstacles with humans\}
+    \item \textbf{Architectural barriers} $\in$ \{no stairs, stairs\}
+    \item \textbf{Path planning} $\in$ \{fixed (not accounting for disabilities), custom (accounting disabilities)\}
+    \item \textbf{Navigation strategy} $\in$ \{human unawareness, human awareness\}
+    \item \textbf{Safety measures} $\in$ \{none, touch, auto\}
+    
+\end{enumerate}
+\subsubsection{Dependent variables}
+In the following, we list our dependent variables:
+\begin{enumerate}
+    \item \textbf{User interaction comfort}: how users with different levels of impairment feel the interaction (easy, responsive, respectful, ...); 
+    \item \textbf{Recovery success rate}: the ability to successfully resume navigation after a stop or unexpected event;
+    \item \textbf{Navigation quality}: If humans are present in the environment, measures how the navigation is able to adapt to them and respects elements like proxemics;
+    \item \textbf{Time to destination}: total time taken to navigate the path;
+    \item \textbf{User fatigue}: measures wether the computed path was too intense for the user (e.g. the path has too many stairs).
+
+\end{enumerate}
+
+\subsection{Null Hypotheses}
+In the following, we list our null hypotheses:
+
+\begin{enumerate}
+    \item \textbf{Interaction Mode:} There is no significant difference in users interaction comfort by using vocal commands or tablet according to their disability.
+
+    \item \textbf{User Status Monitoring:} Monitoring the user's status while walking has no significant effect on recovery success rate or user interaction comfort.
+
+    \item \textbf{Navigation System:} Implementing a navigation system that dynamically adjusts the path based on obstacles, human presence, and users' impairments has no significant effect on navigation quality or user fatigue.
+
+    \item \textbf{Path Planning:} There is no significant difference in time to destination or user fatigue between fixed path planning and custom path planning methods.
+
+    \item \textbf{Environmental Complexity:} Increasing environmental complexity (e.g., presence of obstacles, humans, or both) has no significant effect on navigation quality or recovery success rate.
+
+    \item \textbf{Architectural Barriers:} The presence of architectural barriers (e.g., stairs) has no significant effect on user fatigue or time to destination.
+
+    \item \textbf{Safety Measures:} There is no significant difference in user interaction comfort, recovery success rate, or navigation quality between different safety measure strategies (e.g., none, touch, auto).
+\end{enumerate}
+
+
+\subsection{Experimental Protocol}
+We will know outline a possible experimental protocol for our task. We choose to use a between-subject protocol, because we want to evaluate how different people, with different background, in different situations, feel the interaction:
+
+\begin{enumerate}
+
+    \item \textbf{Participants:} Since our goal is to help people with different levels of impairment, we recruited a diverse group of participants, most with visual and auditory impairments. 
+
+    \item \textbf{Environment Setup:} The experiment will be conducted in an indoor space simulating realistic environments. We can test in settings with varying complexities by playing with the amount of obstacles, crowd and architectural barriers that the robot must take into account.
+
+    \item \textbf{Task Design:} Participants will be asked to navigate a predefined path with the assistance of the robot. Tasks will involve:
+    \begin{itemize}
+        \item interacting with the robot using either voice commands or a tablet interface;
+        \item following the robot along the computed path;
+        \item encountering scenarios requiring recovery after an unexpected stop (obstacles, humans, etc.).
+    \end{itemize}
+
+    \item \textbf{Questionnaires:} All the independent variables must be monitored, but each participant might complete different kind of questionnaires:
+    \begin{itemize}
+    
+        \item \textit{Godspeed} and \textit{RoSaS} are two well known tools for HRI evaluation. However, we might want to deepen some aspects of our interaction, for example, if users prefer the robot keeping eye contact during the interaction;
+        \item understanding wether the navigation was positive or not is the core of this project. Evaluating wether the robot can guide the user, avoid obstacles and other humans while considering complex social elements like proxemics, is in the scope of this evaluation. Moreover, people "belonging" to the crowd can answer if they felt in danger with the robot approaching or if their personal space was violated. Providing feedback on how the interaction might be refined;
+
+        \item  one relevant section to be considered is the users' fatigue or frustration at the end of the experiment. Our goal is not only to guide them, they also have to feel comfortable, not stressed nor tired.
+    \end{itemize}
+
+    \item \textbf{Analysis:} Collected data will be analyzed and evaluated using appropriate statistical methods such as the t-tests or the ANOVA.
+\end{enumerate}
+
+\section{Conclusion}
+\mycomment{
+How did you enjoy doing the project.
+What did you learn. 
+
+What do you think should be done to improve it, e.g., more sophisticated solution to solve the considered problem.
+
+Which other relevant problems should be addressed.
+
+Which other relevant non-technical issues (e.g., ethical, philosophical, psychological, economical, societal)
+should be considered.
+}
+\subsection{Our experience}
+Developing this project was both satisfying and challenging. Throughout its realization, we realized how difficult it is to consider how people with different impairments might interact with a robot and how to ensure this interaction is respectful. Designing a project that adapts to users with diverse ways of engaging with the world is more complex than it seems. It requires putting yourself in their shoes, trying to determine the most appropriate way to approach each interaction. 
+\medskip
+
+\noindent However, developing a project with Pepper turned out to be quite cumbersome due to its complex to navigate documentation and an often uncooperative simulator (Choregraphe). The simulator lacks support for various sensors, and even the tablet does not have its own simulation within the program. As a result, we are forced to rely on third-party tools like 'Pepper Tools' and 'Modim' to effectively test our code. Unfortunately, this often requires switching between multiple terminals and windows to keep everything running.
+\subsection{Key learning}
+
+ Thanks to this project, we had the opportunity to deepen our knowledge about an ever rising - although not discussed enough - topic:  the human-robot interaction (HRI). We found very interesting how far we are to achieve a true coexistence between humans and robots. Not only in terms of safety, but also from seeing robots as real collaborators. Often, we attribute these limitations only to inadequate technology such as lack of computational power, novel techniques or better components. Instead, this is also related to how us humans act everyday. Many of our interactions are hidden and are hard to be transposed on a robotic system \cite{HRIslidesSocialSignals}. 
+\medskip
+
+\noindent Moreover, incredibly valuable insight comes after facing the "Sim-to-real" gap. We had to deal with problems that can't arise when everything lives only in a simulator. For instance, automatic speech recognition could fail for various reasons, or unexpected disconnections might cause the robot to stop responding properly. One major issue we had to overcome was that walking side by side with the robot caused the sensors to detect our presence as an obstacle, making it stop. Therefore, we were forced to walk slightly behind it. This is something that we actually did not think about, and was possible to discover only after a test on the real robot.
+
+\subsection{Future implementations}
+
+As the project focuses on HRI, we did not develop path planning and obstacle avoidance. However, for real-world deployment, these systems are crucial and should be added to complete the application. In particular, since the robot is expected to operate in crowded environments, navigation must account for dynamic human movement. Although it must certainly take into account obstacles, we cannot treat people as such because it may result in no yielding, blocking people and, even worse, colliding due to unexpected behaviors. Thus, implementing a \textit{human-aware navigation} system is essential. This system should not only guide the assisted individual, but also maneuver safely and efficiently around other persons (\cite{HRIslidesMotion}, \cite{walksidebyside}, \cite{walksidebyside2}).
+Furthermore, a recognition system that suits the robot's environment (e.g., medical or administrative settings) should be implemented. 
+
+\medskip
+\noindent After testing on the real robot, we decided to disable Pepper's \textit{autonomous life}. This had a double effect: firstly, this proved to be a more comfortable and practical solution because Pepper's head does not move freely, keeping the user's hand steady on it. Secondly, the robot does not turn its gaze toward the user anymore. Whether this is a problem or not should be further inspected with a greater sample. For us, it felt a bit awkward, but it is known to be the user preference with respect to the robot to play a significant role in determining whether this is perceived as problematic (\cite{HRIslidesMotion}).
+
+\medskip
+
+\noindent To enhance the interaction experience, it would be beneficial,in future work, to integrate Pepper's visual system and proximity sensors to eliminate direct touch for certain people with specific impairments (e.g. blindness), leaving the need for physical contact only to others (or for those who directly request it). Additionally, it would be beneficial to allow the user to regulate Pepper's velocity if it goes too fast (or too slow).
+
+\subsection{Related problems}
+
+An important consideration for visually impaired users is the robot's location within the environment. It should be placed in a strategic way near entrances or in easily accessible areas to make it easier to find. Moreover, to increase accessibility for the users, one possible solution could be the usage of tactile paving (\cite{tactile_paving}) or railings to guide individuals to the robot .
+Others strategies could be adopted, like vocal activation (as we do with voice assitants) or the robot emitting a sound. These are valid alternatives in environments where modifications are not feasible.
+
+\raggedright %needed to correct some strange titles spaces issues
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
