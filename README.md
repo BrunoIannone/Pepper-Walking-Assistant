@@ -2,7 +2,7 @@
 
 A human-robot interaction prototype that explores how Pepper could help people navigate an indoor environment using speech or a touchscreen. It combines user profiles, accessibility-aware route planning, and a finite-state controller for the guidance interaction.
 
-Developed by Bruno Iannone, Daniel Gigliotti, and Iacopo Modica at Sapienza University of Rome. The [project report (PDF)](latex/HRI/report.pdf) describes the design, scenarios, and proposed evaluation in more detail.
+Developed by Bruno Iannone, Daniel Gigliotti, and Iacopo Modica at Sapienza University of Rome for the Human-Robot Interaction (HRI)course. The [project report (PDF)](latex/HRI/report.pdf) describes the design, scenarios, and proposed evaluation in more detail.
 
 <img src="latex/HRI/img/walking_paper.png" alt="A person keeping contact with Pepper's head during the guidance interaction" width="420">
 
